@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Louie Mirrors &amp; Baths{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block header %}
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="{% url 'showroom:home' %}" class="brand-logo">
+        <img src="{% static 'images/logo-light.png' %}" alt="Louie Luxury Mirrors &amp; Baths" class="brand-logo-img" />
+      </a>
+      <nav class="nav-links">
+        <a href="{% url 'showroom:products' %}">Products</a>
+        <a href="{% url 'showroom:contact' %}" class="nav-cta">Contact</a>
+      </nav>
+    </div>
+  </header>
+  {% endblock %}
+
+  <main>
+    {% if messages %}
+      <div class="container messages-wrap">
+        {% for msg in messages %}
+          <div class="alert {{ msg.tags }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Louie Luxury Mirrors &amp; Baths &bull; Ernakulam, Kerala</p>
+      <div class="footer-links">
+        <a href="{% url 'showroom:products' %}">Products</a>
+        <a href="{% url 'showroom:contact' %}">Contact</a>
+        {% if latest_catalogue %}
+          <a href="{{ latest_catalogue.pdf_file.url }}" target="_blank">Catalogue</a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
