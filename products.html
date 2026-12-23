@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if active_series %}{{ active_series.name }} | {% endif %}Explore Collection &amp; All Models | Louie Mirrors &amp; Baths
+{% endblock %}
+{% block body_class %}collection-page{% endblock %}
+
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+{% endblock %}
+
+{% block content %}
+<section class="collection-hero">
+  <div class="collection-hero-glow" aria-hidden="true"></div>
+  <div class="container">
+    <p class="eyebrow anim-item anim-delay-1">
+      <span class="eyebrow-line" aria-hidden="true"></span>
+      LOUIE ARCHITECTURAL COLLECTIONS &bull; CUSTOMIZATION AVAILABLE
+    </p>
+    <h1 class="collection-title anim-item anim-delay-2">
+      {% if active_series %}
+        {{ active_series.name }}
+      {% else %}
+        Explore Our Mirror Collections
+      {% endif %}
+    </h1>
+    <p class="collection-lead anim-item anim-delay-3">
+      {% if active_series %}
+        {{ active_series.description }}
+      {% else %}
+        Discover wide varieties across Standard, Galaxy, and Premium LED mirror collections — every model supports bespoke dimensions, frame finishes, and smart lighting options.
+      {% endif %}
+    </p>
+
+    <div class="collection-top-bar anim-item anim-delay-4">
+      <!-- Series Filter Pills -->
+      <nav class="series-filter-bar" aria-label="Filter collections by series">
+        <a
+          href="{% url 'showroom:products' %}"
+          class="filter-pill {% if not selected_series %}is-active{% endif %}"
+        >
+          All Collections
+        </a>
+        {% for series in series_list %}
+          <a
+            href="{% url 'showroom:products' %}?series={{ series.slug }}"
+            class="filter-pill {% if selected_series == series.slug %}is-active{% endif %}"
+          >
+            {{ series.name }}
+          </a>
+        {% endfor %}
+      </nav>
+
+      <div class="collection-quick-jumps">
+        <a href="#all-models" class="btn btn-primary btn-glow" style="padding: 0.68rem 1.25rem; font-size: 0.86rem;">
+          Browse All Models ({{ products|length }})
+        </a>
+        <a href="#customizer" class="btn btn-ghost" style="padding: 0.68rem 1.25rem; font-size: 0.86rem;">
+          Customize Your Mirror
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Series Showcase Grid -->
+<section class="collection-section">
+  <div class="container">
+    <div class="collection-series-grid">
+      {% for series in series_list %}
+        {% if not selected_series or selected_series == series.slug %}
+          <article class="collection-series-card {% if selected_series == series.slug %}is-featured-single{% endif %} reveal-on-scroll" style="--reveal-delay: {{ forloop.counter0 }}00ms;">
+            <div class="collection-series-media">
+              {% if series.featured_image %}
+                <img src="{{ series.featured_image.url }}" alt="{{ series.name }}" loading="lazy" />
+              {% else %}
+                <div class="mirror-silhouette shape-{% cycle 'rect' 'pill' 'arch' %}">
+                  <span class="silhouette-glow"></span>
+                </div>
+              {% endif %}
+              <span class="collection-badge">Series 0{{ series.order }}</span>
+            </div>
+
+            <div class="collection-series-content">
+              <p class="series-tagline">{{ series.tagline }}</p>
+              <h2>{{ series.name }}</h2>
+              <p class="collection-series-desc">{{ series.description }}</p>
+
+              <ul class="collection-specs-list">
+                <li>5mm Copper-Free Mirror Glass &bull; IP44 Moisture Sealed</li>
+                <li>3000K – 6000K Touch Dimmer &amp; Smart Memory</li>
+                <li>Custom Dimensions, Shapes &amp; Frame Finishes Available</li>
+              </ul>
+
+              <div class="collection-card-actions">
+                {% if selected_series != series.slug %}
+                  <a href="{% url 'showroom:products' %}?series={{ series.slug }}#all-models" class="btn btn-primary btn-glow">
+                    Explore {{ series.name }} &rarr;
+                  </a>
+                {% endif %}
+                <button
+                  type="button"
+                  class="btn btn-ghost js-open-customizer"
+                  data-series="{{ series.name }}"
+                >
+                  Customize Series
+                </button>
+              </div>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Browse All Models (Wide Varieties of Mirrors) -->
+<section class="collection-models-section" id="all-models">
+  <div class="container">
+    <div class="section-head reveal-on-scroll">
+      <div>
+        <p class="eyebrow">WIDE VARIETIES OF MIRRORS</p>
+        <h2 class="section-title">
+          {% if active_series %}{{ active_series.name }} Models{% else %}Browse All Mirror Models{% endif %}
+        </h2>
+      </div>
+      <div class="models-toolbar">
+        <input
+          type="search"
+          id="modelSearchInput"
+          class="model-search-input"
+          placeholder="Search model, shape, or feature (e.g. Arch, Round, Brass, Anti-Fog)..."
+          aria-label="Search mirror models"
+        />
+      </div>
+    </div>
+
+    <!-- Shape / Variety Filter Chips -->
+    <div class="shape-filter-row reveal-on-scroll" role="group" aria-label="Filter models by shape">
+      <button type="button" class="shape-chip is-active" data-shape="all">All Varieties</button>
+      <button type="button" class="shape-chip" data-shape="rectangle">Rectangle</button>
+      <button type="button" class="shape-chip" data-shape="arch">Arched</button>
+      <button type="button" class="shape-chip" data-shape="round">Round</button>
+      <button type="button" class="shape-chip" data-shape="pill">Pill / Capsule</button>
+      <button type="button" class="shape-chip" data-shape="wide">Double Vanity</button>
+      <button type="button" class="shape-chip" data-shape="dressing">Full-Length Dressing</button>
+    </div>
+
+    {% if products %}
+      <div class="collection-products-grid" id="modelsGrid">
+        {% for product in products %}
+          <article
+            class="collection-product-card reveal-on-scroll"
+            data-title="{{ product.title|lower }} {{ product.sku|lower }} {{ product.features|lower }} {{ product.summary|lower }}"
+            data-series="{{ product.series.name }}"
+          >
+            <div class="collection-product-media">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy" />
+              {% elif product.series.featured_image %}
+                <img src="{{ product.series.featured_image.url }}" alt="{{ product.title }}" loading="lazy" />
+              {% else %}
+                <div class="mirror-silhouette shape-rect small"><span class="silhouette-glow"></span></div>
+              {% endif %}
+              <span class="custom-avail-badge">Customisable</span>
+            </div>
+            <div class="collection-product-body">
+              <div class="product-meta-row">
+                <span class="sku-tag">{{ product.sku }}</span>
+                <span class="series-chip">{{ product.series.name }}</span>
+              </div>
+              <h3>{{ product.title }}</h3>
+              {% if product.summary %}
+                <p class="product-summary">{{ product.summary }}</p>
+              {% endif %}
+              <dl class="product-spec-list">
+                {% if product.dimensions %}
+                  <div><dt>Dimensions</dt><dd>{{ product.dimensions }}</dd></div>
+                {% endif %}
+                {% if product.lighting_specs %}
+                  <div><dt>Lighting</dt><dd>{{ product.lighting_specs }}</dd></div>
+                {% endif %}
+                {% if product.features %}
+                  <div><dt>Features</dt><dd>{{ product.features }}</dd></div>
+                {% endif %}
+              </dl>
+              <div class="product-card-actions">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm js-customize-model"
+                  data-model="{{ product.title }} ({{ product.sku }})"
+                  data-series="{{ product.series.name }}"
+                >
+                  Customize
+                </button>
+                <a
+                  href="{% url 'showroom:contact' %}?series={{ product.series.name|urlencode }}&spec={{ product.title|urlencode }}%20({{ product.sku|urlencode }})"
+                  class="btn btn-ghost btn-sm"
+                >
+                  Quote &rarr;
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <p id="noModelsMatch" class="no-models-msg" hidden>
+        No standard model matched that filter — use our <strong>Custom Mirror Studio</strong> below to build your exact specification!
+      </p>
+    {% else %}
+      <div class="empty-models-panel reveal-on-scroll">
+        <h3>Custom Dimensions &amp; Project Specifications</h3>
+        <p>
+          All Standard, Galaxy, and Premium series mirrors can be tailored to your vanity width, frame finish, and lighting profile.
+        </p>
+        <div class="cta-actions">
+          <a href="{% url 'showroom:contact' %}" class="btn btn-primary btn-glow">Get Series Quote &rarr;</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Interactive Bespoke Mirror Customizer Studio -->
+<section class="customizer-section" id="customizer">
+  <div class="container">
+    <div class="section-head reveal-on-scroll">
+      <div>
+        <p class="eyebrow">BESPOKE MIRROR STUDIO</p>
+        <h2 class="section-title">Customize Your Mirror</h2>
+      </div>
+      <p class="section-desc">
+        Configure exact shape, dimensions, frame finish, lighting temperature, and smart features — then send your custom specification straight to our showroom team.
+      </p>
+    </div>
+
+    <div class="customizer-grid reveal-on-scroll">
+      <!-- Live Visual Mirror Preview -->
+      <div class="customizer-preview-stage">
+        <div class="custom-preview-glow" id="customPreviewGlow" aria-hidden="true"></div>
+        <div
+          class="custom-mirror-preview"
+          id="customMirrorPreview"
+          data-shape="arch"
+          data-finish="brass"
+          data-cct="warm"
+        >
+          <div class="custom-mirror-ring" aria-hidden="true"></div>
+          <div class="custom-mirror-glass">
+            <div class="custom-glass-sheen" aria-hidden="true"></div>
+            <div class="custom-preview-overlay">
+              <span class="custom-spec-pill" id="previewSeriesPill">Premium Series</span>
+              <strong id="previewDimensionLabel">800 × 1200 mm</strong>
+              <span class="custom-preview-sub" id="previewFinishLabel">Brushed Champagne Brass &bull; 3000K Warm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="custom-summary-box">
+          <span class="summary-kicker">Your Configuration</span>
+          <p id="customSpecSummary"></p>
+        </div>
+      </div>
+
+      <!-- Configuration Controls -->
+      <div class="customizer-controls">
+        <div class="control-group">
+          <span class="control-label">1. Select Mirror Shape</span>
+          <div class="option-pills" id="shapeOptions">
+            <button type="button" class="opt-pill is-active" data-shape="arch">Arched</button>
+            <button type="button" class="opt-pill" data-shape="rectangle">Rectangle</button>
+            <button type="button" class="opt-pill" data-shape="round">Round</button>
+            <button type="button" class="opt-pill" data-shape="pill">Pill / Capsule</button>
+            <button type="button" class="opt-pill" data-shape="pebble">Organic Pebble</button>
+            <button type="button" class="opt-pill" data-shape="dressing">Full-Length</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">2. Collection Series</span>
+          <div class="option-pills" id="seriesOptionsGroup">
+            {% for series in series_list %}
+              <button
+                type="button"
+                class="opt-pill {% if forloop.last %}is-active{% endif %}"
+                data-series="{{ series.name }}"
+              >
+                {{ series.name }}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">3. Custom Dimensions (mm)</span>
+          <div class="size-presets" id="sizePresets">
+            <button type="button" class="opt-pill" data-w="600" data-h="900">600 × 900</button>
+            <button type="button" class="opt-pill is-active" data-w="800" data-h="1200">800 × 1200</button>
+            <button type="button" class="opt-pill" data-w="800" data-h="800">800 × 800</button>
+            <button type="button" class="opt-pill" data-w="1500" data-h="750">1500 × 750</button>
+            <button type="button" class="opt-pill" data-w="900" data-h="2100">900 × 2100</button>
+          </div>
+          <div class="dimension-inputs">
+            <label>
+              Width (mm)
+              <input type="number" id="customWidth" min="400" max="2400" step="10" value="800" />
+            </label>
+            <label>
+              Height (mm)
+              <input type="number" id="customHeight" min="400" max="2400" step="10" value="1200" />
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">4. Frame &amp; Edge Finish</span>
+          <div class="option-pills" id="finishOptions">
+            <button type="button" class="opt-pill" data-finish="frameless" data-finish-name="Frameless Bevel">Frameless Bevel</button>
+            <button type="button" class="opt-pill is-active" data-finish="brass" data-finish-name="Brushed Champagne Brass">Champagne Brass</button>
+            <button type="button" class="opt-pill" data-finish="black" data-finish-name="Matte Obsidian Black">Matte Black</button>
+            <button type="button" class="opt-pill" data-finish="nickel" data-finish-name="Satin Brushed Nickel">Satin Nickel</button>
+            <button type="button" class="opt-pill" data-finish="bronze" data-finish-name="Warm Rose Bronze">Rose Bronze</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">5. LED Illumination</span>
+          <div class="option-pills" id="lightingOptions">
+            <button type="button" class="opt-pill is-active" data-cct="warm" data-cct-name="3000K Warm">3000K Warm</button>
+            <button type="button" class="opt-pill" data-cct="neutral" data-cct-name="4500K Neutral">4500K Neutral</button>
+            <button type="button" class="opt-pill" data-cct="cool" data-cct-name="6000K Daylight">6000K Daylight</button>
+            <button type="button" class="opt-pill" data-cct="tri" data-cct-name="3-Tone Touch CCT (3000K–6000K)">3-Tone Touch CCT</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">6. Smart Add-Ons &amp; Your Own Features</span>
+          <div class="addon-checks" id="addonOptions">
+            <label class="addon-chip"><input type="checkbox" value="Anti-Fog Defogger" checked /> <span>Anti-Fog Defogger</span></label>
+            <label class="addon-chip"><input type="checkbox" value="Dual Front + Back Halo" checked /> <span>Dual Front + Back Halo</span></label>
+            <label class="addon-chip"><input type="checkbox" value="Digital Clock & Temp" /> <span>Digital Clock &amp; Temp</span></label>
+            <label class="addon-chip"><input type="checkbox" value="IR Motion Sensor" /> <span>IR Motion Sensor</span></label>
+          </div>
+          <div class="custom-feature-builder">
+            <input
+              type="text"
+              id="customFeatureInput"
+              class="custom-feature-input"
+              maxlength="80"
+              placeholder="Add your own feature (e.g. Magnifying 3x Lens, Shaver Socket, Corner Cutout)..."
+              aria-label="Add your own custom mirror feature"
+            />
+            <button type="button" id="addCustomFeatureBtn" class="btn btn-ghost btn-sm">
+              + Add Feature
+            </button>
+          </div>
+          <div class="custom-feature-chips" id="customFeatureChips" aria-live="polite"></div>
+        </div>
+
+        <div class="customizer-cta-row">
+          <a href="{% url 'showroom:contact' %}" id="customQuoteLink" class="btn btn-primary btn-glow">
+            Request Quote for Custom Mirror &rarr;
+          </a>
+          {% if latest_catalogue %}
+            <a href="{{ latest_catalogue.pdf_file.url }}" target="_blank" rel="noopener" class="btn btn-ghost">
+              Download Catalogue
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Interactive Customer Drawing Pad -->
+    <div class="sketch-studio-panel reveal-on-scroll" id="sketchStudio">
+      <div class="sketch-studio-head">
+        <div>
+          <span class="control-label">7. Draw Your Own Mirror Shape or Feature Layout</span>
+          <p class="sketch-subtitle">
+            Sketch a custom cutout, LED strip pattern, shelf, touch sensor placement, or bespoke silhouette with mouse, touch, or stylus.
+          </p>
+        </div>
+        <span class="sketch-status-pill" id="sketchStatusPill">Blank Canvas</span>
+      </div>
+
+      <div class="sketch-toolbar">
+        <div class="sketch-tool-group" role="group" aria-label="Drawing brush color">
+          <button type="button" class="opt-pill is-active js-brush-tool" data-color="#f2cf88" data-glow="true" data-mode="draw">
+            LED Light Path
+          </button>
+          <button type="button" class="opt-pill js-brush-tool" data-color="#f6f5f1" data-glow="false" data-mode="draw">
+            Mirror Frame / Cut
+          </button>
+          <button type="button" class="opt-pill js-brush-tool" data-color="#8cc4ff" data-glow="false" data-mode="draw">
+            Dimension / Note
+          </button>
+          <button type="button" class="opt-pill js-brush-tool" data-color="#0d0f14" data-glow="false" data-mode="erase">
+            Eraser
+          </button>
+        </div>
+
+        <div class="sketch-tool-group" role="group" aria-label="Brush thickness and actions">
+          <button type="button" class="opt-pill js-brush-size" data-size="2">Fine</button>
+          <button type="button" class="opt-pill is-active js-brush-size" data-size="4">Medium</button>
+          <button type="button" class="opt-pill js-brush-size" data-size="8">Bold</button>
+          <button type="button" class="opt-pill" id="stampOutlineBtn">Stamp Selected Shape</button>
+          <button type="button" class="opt-pill" id="undoSketchBtn">Undo</button>
+          <button type="button" class="opt-pill" id="clearSketchBtn">Clear</button>
+          <button type="button" class="opt-pill" id="downloadSketchBtn">Download PNG</button>
+        </div>
+      </div>
+
+      <div class="sketch-canvas-wrap">
+        <canvas
+          id="mirrorSketchCanvas"
+          class="mirror-sketch-canvas"
+          width="840"
+          height="460"
+          aria-label="Interactive mirror custom drawing canvas"
+        ></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/home.js' %}?v=4" defer></script>
+<script src="{% static 'js/products.js' %}?v=2" defer></script>
+{% endblock %}

@@ -1,0 +1,502 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Louie | Architectural LED Mirrors &amp; Luxury Baths{% endblock %}
+{% block body_class %}home-animated-page{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+{% endblock %}
+
+{% block content %}
+<div class="louie-home">
+  <!-- Top Floating Navigation -->
+  <header class="hero-topbar-wrap" id="homeTopbar">
+    <div class="hero-topbar container anim-item anim-delay-1">
+      <a href="{% url 'showroom:home' %}" class="brand-logo">
+        <img src="{% static 'images/logo-light.png' %}" alt="Louie Luxury Mirrors &amp; Baths" class="brand-logo-img" />
+      </a>
+      <nav class="hero-mini-nav" aria-label="Primary navigation">
+        <a href="{% url 'showroom:products' %}">Products</a>
+        <a href="{% url 'showroom:contact' %}">Contact</a>
+        <a href="{% url 'showroom:contact' %}" class="nav-pill-cta">Book Consultation</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Stage -->
+  <section class="animated-hero" data-cct="warm" id="heroStage">
+    <div class="hero-ambience-backdrop" aria-hidden="true">
+      <img
+        src="{% static 'images/hero-ambience.jpg' %}"
+        alt=""
+        class="hero-ambience-img"
+      />
+      <div class="hero-ambience-scrim"></div>
+    </div>
+    <div class="hero-grid-overlay" aria-hidden="true"></div>
+    <div class="light-beam beam-one" aria-hidden="true"></div>
+    <div class="light-beam beam-two" aria-hidden="true"></div>
+    <div class="light-beam beam-three" aria-hidden="true"></div>
+    <div class="ambient-particles" id="ambientParticles" aria-hidden="true"></div>
+
+    <div class="hero-layout container">
+      <div class="hero-stage">
+        <p class="eyebrow anim-item anim-delay-1">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          ARCHITECTURAL LED MIRRORS &amp; BATHS
+        </p>
+        <h1 class="hero-title anim-item anim-delay-2">
+          Illuminated Reflections,<br />
+          <span>Sculpted in Light</span>
+        </h1>
+        <p class="hero-subtitle anim-item anim-delay-3">
+          Precision-crafted LED mirrors engineered for luxury residences, hospitality suites, and contemporary architectural interiors.
+        </p>
+
+        <div class="hero-actions anim-item anim-delay-4">
+          <a href="{% url 'showroom:products' %}" class="btn btn-primary btn-glow">
+            <span>Explore Collection</span>
+            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+          <a href="{% url 'showroom:products' %}#all-models" class="btn btn-ghost">Browse All Models</a>
+          <a href="{% url 'showroom:products' %}#customizer" class="btn btn-ghost">Customize Mirror</a>
+          {% if latest_catalogue %}
+            <a href="{{ latest_catalogue.pdf_file.url }}" target="_blank" rel="noopener" class="btn btn-link-light">
+              Download Catalogue
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="hero-metrics anim-item anim-delay-4">
+          <div class="hero-metric">
+            <strong>5mm</strong>
+            <span>Copper-Free Glass</span>
+          </div>
+          <div class="metric-divider" aria-hidden="true"></div>
+          <div class="hero-metric">
+            <strong>CRI 90+</strong>
+            <span>True-Tone Illumination</span>
+          </div>
+          <div class="metric-divider" aria-hidden="true"></div>
+          <div class="hero-metric">
+            <strong>IP44</strong>
+            <span>Moisture Sealed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Animated LED Mirror Showcase -->
+      <div class="mirror-motion-stage anim-item anim-delay-3">
+        <div class="mirror-pedestal" id="interactiveMirrorCard">
+          <div class="mirror-ambient-aura" aria-hidden="true"></div>
+
+          <div class="led-mirror-frame" id="ledMirrorFrame" data-power="on" data-defog="off" data-cam="off">
+            <div class="mirror-led-ring" aria-hidden="true"></div>
+            <div class="mirror-inner-surface">
+              <!-- Live Customer Camera Feed (100% local in browser) -->
+              <video
+                id="mirrorCameraVideo"
+                class="mirror-camera-feed"
+                autoplay
+                muted
+                playsinline
+                aria-label="Live mirror customer reflection"
+              ></video>
+              <img
+                id="mirrorPhotoPreview"
+                class="mirror-photo-feed"
+                alt="Your mirror preview"
+              />
+              <input
+                type="file"
+                id="mirrorPhotoInput"
+                accept="image/*"
+                hidden
+              />
+
+              <!-- Default Architectural Studio Reflection (shown when camera/photo is off) -->
+              <div class="mirror-studio-reflection" aria-hidden="true">
+                <img
+                  src="{% static 'images/mirror-reflection.jpg' %}"
+                  alt=""
+                  class="studio-reflection-img"
+                />
+                <div class="studio-reflection-vignette"></div>
+              </div>
+
+              <div class="mirror-horizon-reflection" aria-hidden="true"></div>
+              <div class="mirror-cct-tint" aria-hidden="true"></div>
+              <div class="mirror-steam-layer" aria-hidden="true"></div>
+              <div class="mirror-glass-shine" aria-hidden="true"></div>
+
+              <div class="mirror-top-badge">
+                <span class="live-cam-indicator" id="liveCamBadge">Studio Reflection</span>
+              </div>
+
+              <div class="mirror-touch-hud">
+                <button
+                  type="button"
+                  class="mirror-touch-btn is-active"
+                  id="mirrorPowerBtn"
+                  aria-pressed="true"
+                  title="Toggle LED Backlight"
+                >
+                  <span class="touch-ring"></span>
+                  <span>LED</span>
+                </button>
+                <button
+                  type="button"
+                  class="mirror-touch-btn"
+                  id="mirrorDefogBtn"
+                  aria-pressed="false"
+                  title="Toggle Anti-Fog Mist Clear"
+                >
+                  <span class="touch-wave"></span>
+                  <span>Anti-Fog</span>
+                </button>
+                <button
+                  type="button"
+                  class="mirror-touch-btn mirror-cam-btn"
+                  id="mirrorCamBtn"
+                  aria-pressed="false"
+                  title="Use your camera to see yourself in the LED mirror"
+                >
+                  <span class="touch-cam-dot"></span>
+                  <span>View Yourself</span>
+                </button>
+                <button
+                  type="button"
+                  class="mirror-touch-btn"
+                  id="mirrorUploadBtn"
+                  title="Upload or take a photo to preview in the mirror"
+                >
+                  <span>Photo</span>
+                </button>
+              </div>
+
+              <div class="mirror-caption">
+                <span class="tone-dot" id="toneDot"></span>
+                <span id="mirrorModeLabel">3000K Warm Brass Glow</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Color Temperature Controls -->
+          <div class="cct-control-dock" role="group" aria-label="Mirror color temperature selector">
+            <button type="button" class="cct-chip is-active" data-cct="warm" data-label="3000K Warm Brass Glow">
+              <span class="cct-swatch swatch-warm"></span>
+              3000K Warm
+            </button>
+            <button type="button" class="cct-chip" data-cct="neutral" data-label="4500K Natural Ivory">
+              <span class="cct-swatch swatch-neutral"></span>
+              4500K Neutral
+            </button>
+            <button type="button" class="cct-chip" data-cct="cool" data-label="6000K Architectural Daylight">
+              <span class="cct-swatch swatch-cool"></span>
+              6000K Daylight
+            </button>
+          </div>
+          <p class="mirror-privacy-note" id="mirrorPrivacyNote">
+            Click <strong>View Yourself</strong> to preview real-time LED lighting on your camera (private, stays in your browser).
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <a href="#collections" class="scroll-indicator" aria-label="Scroll to collections">
+      <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
+      <span class="scroll-text">Scroll to explore</span>
+    </a>
+  </section>
+
+  <!-- Continuous Architectural Marquee -->
+  <div class="marquee-band" aria-hidden="true">
+    <div class="marquee-track">
+      <span>3000K – 6000K TOUCH DIMMER</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>COPPER-FREE 5MM SILVER GLASS</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>INTEGRATED ANTI-FOG DEFOGGER</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>CRI &gt; 90 STUDIO CLARITY</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>IP44 BATHROOM PROTECTION</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>BESPOKE ARCHITECTURAL SIZING</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>3000K – 6000K TOUCH DIMMER</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>COPPER-FREE 5MM SILVER GLASS</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>INTEGRATED ANTI-FOG DEFOGGER</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>CRI &gt; 90 STUDIO CLARITY</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>IP44 BATHROOM PROTECTION</span>
+      <span class="marquee-dot">&diams;</span>
+      <span>BESPOKE ARCHITECTURAL SIZING</span>
+      <span class="marquee-dot">&diams;</span>
+    </div>
+  </div>
+
+  <!-- Signature Mirror Series -->
+  <section class="home-section collections-section" id="collections">
+    <div class="container">
+      <div class="section-head reveal-on-scroll">
+        <div>
+          <p class="eyebrow">CURATED COLLECTIONS</p>
+          <h2 class="section-title">Signature Mirror Series</h2>
+        </div>
+        <p class="section-desc">
+          Minimalist silhouettes calibrated for soft indirect ambient halos and crisp architectural vanity lighting.
+        </p>
+      </div>
+
+      <div class="series-grid">
+        {% if series_list %}
+          {% for series in series_list %}
+            <article class="series-card reveal-on-scroll" style="--reveal-delay: {{ forloop.counter0 }}00ms;">
+              <div class="series-visual">
+                {% if series.featured_image %}
+                  <img src="{{ series.featured_image.url }}" alt="{{ series.name }}" loading="lazy" />
+                {% else %}
+                  <div class="mirror-silhouette shape-{% cycle 'arch' 'rect' 'pill' %}">
+                    <span class="silhouette-glow"></span>
+                  </div>
+                {% endif %}
+                <span class="series-index">0{{ forloop.counter }}</span>
+              </div>
+              <div class="series-body">
+                <p class="series-tagline">{{ series.tagline }}</p>
+                <h3>{{ series.name }}</h3>
+                <p class="series-summary">{{ series.description|truncatewords:22 }}</p>
+                <a href="{% url 'showroom:products' %}?series={{ series.slug }}" class="card-arrow-link">
+                  View Series <span>&rarr;</span>
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          <article class="series-card reveal-on-scroll" style="--reveal-delay: 0ms;">
+            <div class="series-visual">
+              <div class="mirror-silhouette shape-arch"><span class="silhouette-glow"></span></div>
+              <span class="series-index">01</span>
+            </div>
+            <div class="series-body">
+              <p class="series-tagline">Soft Crown Backlit Silhouette</p>
+              <h3>Series 01 — Halo Arch</h3>
+              <p class="series-summary">Sculptural arched profile with recessed warm-to-daylight perimeter diffusion for serene master baths.</p>
+              <a href="{% url 'showroom:products' %}" class="card-arrow-link">Explore Series <span>&rarr;</span></a>
+            </div>
+          </article>
+
+          <article class="series-card reveal-on-scroll" style="--reveal-delay: 120ms;">
+            <div class="series-visual">
+              <div class="mirror-silhouette shape-rect"><span class="silhouette-glow"></span></div>
+              <span class="series-index">02</span>
+            </div>
+            <div class="series-body">
+              <p class="series-tagline">Precision Linear Task Lighting</p>
+              <h3>Series 02 — Linear Atelier</h3>
+              <p class="series-summary">Frameless architectural rectangle featuring dual front-and-back illumination and touch memory dimming.</p>
+              <a href="{% url 'showroom:products' %}" class="card-arrow-link">Explore Series <span>&rarr;</span></a>
+            </div>
+          </article>
+
+          <article class="series-card reveal-on-scroll" style="--reveal-delay: 240ms;">
+            <div class="series-visual">
+              <div class="mirror-silhouette shape-pill"><span class="silhouette-glow"></span></div>
+              <span class="series-index">03</span>
+            </div>
+            <div class="series-body">
+              <p class="series-tagline">Full-Height Dressing &amp; Vanity</p>
+              <h3>Series 03 — Pill Monolith</h3>
+              <p class="series-summary">Elongated capsule geometry engineered with rapid anti-fog heating film and copper-free clarity.</p>
+              <a href="{% url 'showroom:products' %}" class="card-arrow-link">Explore Series <span>&rarr;</span></a>
+            </div>
+          </article>
+        {% endif %}
+      </div>
+
+      {% if featured_products %}
+        <div class="featured-subhead reveal-on-scroll">
+          <div>
+            <h3>Featured Architectural Pieces</h3>
+            <p class="featured-custom-note">Wide mirror varieties available &bull; Custom sizing, shapes &amp; finishes supported</p>
+          </div>
+          <div class="featured-head-links">
+            <a href="{% url 'showroom:products' %}#customizer" class="card-arrow-link">Customize Mirror <span>&rarr;</span></a>
+            <a href="{% url 'showroom:products' %}#all-models" class="btn btn-ghost" style="padding: 0.55rem 1.15rem; font-size: 0.85rem;">Browse All Models &rarr;</a>
+          </div>
+        </div>
+        <div class="featured-grid">
+          {% for product in featured_products %}
+            <article class="featured-product-card reveal-on-scroll">
+              <div class="featured-thumb">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy" />
+                {% else %}
+                  <div class="mirror-silhouette shape-rect small"><span class="silhouette-glow"></span></div>
+                {% endif %}
+              </div>
+              <div class="featured-info">
+                <span class="sku-tag">{{ product.sku }} &bull; Customisable</span>
+                <h4>{{ product.title }}</h4>
+                {% if product.dimensions %}
+                  <p class="spec-line">{{ product.dimensions }}</p>
+                {% endif %}
+                {% if product.lighting_specs %}
+                  <p class="spec-line accent">{{ product.lighting_specs }}</p>
+                {% endif %}
+                <a href="{% url 'showroom:products' %}?series={{ product.series.slug }}#all-models" class="card-arrow-link" style="margin-top: 0.45rem; font-size: 0.82rem;">
+                  View &amp; Customize <span>&rarr;</span>
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Craftsmanship & Engineering Pillars -->
+  <section class="home-section craft-section">
+    <div class="container craft-layout">
+      <div class="craft-intro reveal-on-scroll">
+        <p class="eyebrow">ENGINEERED CLARITY</p>
+        <h2 class="section-title">Built for Humid Spaces &amp; Architectural Precision</h2>
+        <p class="section-desc">
+          Every Louie mirror pairs distortion-free optical glass with sealed moisture-resistant LED drivers, delivering lasting brilliance in residential and commercial environments.
+        </p>
+
+        <div class="stat-counter-grid">
+          <div class="stat-box">
+            <span class="stat-num" data-count="50000" data-suffix="+">50,000+</span>
+            <span class="stat-label">LED Rated Hours</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" data-count="90" data-suffix="+ CRI">90+ CRI</span>
+            <span class="stat-label">True Skin &amp; Material Tone</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" data-count="3" data-suffix=" Modes">3 Modes</span>
+            <span class="stat-label">3000K / 4500K / 6000K</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="craft-pillars">
+        <div class="pillar-card reveal-on-scroll" style="--reveal-delay: 0ms;">
+          <span class="pillar-num">01</span>
+          <h3>Copper-Free 5mm Silver Glass</h3>
+          <p>Oxidation-resistant mirror backing prevents black-edge corrosion even in coastal climates like Kerala.</p>
+        </div>
+        <div class="pillar-card reveal-on-scroll" style="--reveal-delay: 100ms;">
+          <span class="pillar-num">02</span>
+          <h3>Stepless Touch Dimmer &amp; CCT</h3>
+          <p>Switch seamlessly from warm 3000K evening ambiance to crisp 6000K task light with smart last-state memory.</p>
+        </div>
+        <div class="pillar-card reveal-on-scroll" style="--reveal-delay: 200ms;">
+          <span class="pillar-num">03</span>
+          <h3>Rapid Anti-Fog Defogger Pad</h3>
+          <p>Concealed thermal heating film keeps the central reflection crystal clear immediately after hot showers.</p>
+        </div>
+        <div class="pillar-card reveal-on-scroll" style="--reveal-delay: 300ms;">
+          <span class="pillar-num">04</span>
+          <h3>IP44 Sealed Power Architecture</h3>
+          <p>Protected aluminum backplate and moisture-sealed drivers built for long-term bathroom &amp; spa reliability.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tailored For Clients & Partners -->
+  <section class="home-section audience-section">
+    <div class="container">
+      <div class="section-head reveal-on-scroll">
+        <div>
+          <p class="eyebrow">TAILORED EXPERIENCES</p>
+          <h2 class="section-title">Crafted for Homes, Studios &amp; Developments</h2>
+        </div>
+      </div>
+
+      <div class="audience-grid">
+        <div class="audience-card reveal-on-scroll" style="--reveal-delay: 0ms;">
+          <span class="audience-badge">Homeowners</span>
+          <h3>Private Residences &amp; Master Suites</h3>
+          <p>Elevate everyday rituals with warm backlit mirrors tailored to your vanity width and bathroom palette.</p>
+          <a href="{% url 'showroom:contact' %}" class="card-arrow-link">Consult Our Showroom <span>&rarr;</span></a>
+        </div>
+
+        <div class="audience-card reveal-on-scroll" style="--reveal-delay: 120ms;">
+          <span class="audience-badge">Interior Designers &amp; Architects</span>
+          <h3>Custom Dimensions &amp; Spec Sheets</h3>
+          <p>Collaborate with our Ernakulam studio for bespoke cuts, finish matching, and lighting specification support.</p>
+          <a href="{% url 'showroom:contact' %}" class="card-arrow-link">Request Trade Support <span>&rarr;</span></a>
+        </div>
+
+        <div class="audience-card reveal-on-scroll" style="--reveal-delay: 240ms;">
+          <span class="audience-badge">Builders &amp; Hospitality</span>
+          <h3>Commercial &amp; Turnkey Supply</h3>
+          <p>Consistent quality, batch scheduling, and reliable IP44-rated assemblies for apartments, villas, and hotels.</p>
+          <a href="{% url 'showroom:contact' %}" class="card-arrow-link">Discuss Project Pricing <span>&rarr;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing Illuminated Call To Action -->
+  <section class="home-cta-section">
+    <div class="container">
+      <div class="cta-glass-panel reveal-on-scroll">
+        <div class="cta-glow-orb" aria-hidden="true"></div>
+        <p class="eyebrow">LOUIE SHOWROOM &bull; ERNAKULAM</p>
+        <h2>Ready to Transform Your Space with Light?</h2>
+        <p>
+          Explore our full architectural mirror catalogue or speak directly with our team for custom dimensions and project quotes.
+        </p>
+        <div class="cta-actions">
+          <a href="{% url 'showroom:contact' %}" class="btn btn-primary btn-glow">Get a Quote &rarr;</a>
+          <a href="{% url 'showroom:products' %}" class="btn btn-ghost">Browse All Models</a>
+          {% if latest_catalogue %}
+            <a href="{{ latest_catalogue.pdf_file.url }}" target="_blank" rel="noopener" class="btn btn-ghost">
+              {{ latest_catalogue.title }} (PDF)
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Luxury Dark Footer -->
+  <footer class="home-footer">
+    <div class="container home-footer-inner">
+      <div>
+        <a href="{% url 'showroom:home' %}" class="brand-logo">
+          <img src="{% static 'images/logo-light.png' %}" alt="Louie Luxury Mirrors &amp; Baths" class="brand-logo-img brand-logo-img-sm" />
+        </a>
+        <p class="footer-sub">Ernakulam, Kerala</p>
+      </div>
+      <div class="footer-links">
+        <a href="{% url 'showroom:products' %}">Products</a>
+        <a href="{% url 'showroom:contact' %}">Contact</a>
+        {% if latest_catalogue %}
+          <a href="{{ latest_catalogue.pdf_file.url }}" target="_blank" rel="noopener">Catalogue</a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/home.js' %}?v=4" defer></script>
+{% endblock %}
